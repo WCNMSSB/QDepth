@@ -1,0 +1,6 @@
+id=q3depth
+name=@MODEL@ 透视手臂 · Q3Depth
+version=0.3.12-experimental
+versionCode=312
+author=Q3Depth
+description=仅 @MODEL@ @DEVICE@ @BUILD@。点击「操作」切换主控室透视手臂和全局透视手臂。全局模式覆盖主控室与兼容的 arm64 OpenXR 应用。切换后重新打开游戏生效。

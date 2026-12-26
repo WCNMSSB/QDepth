@@ -1,0 +1,39 @@
+# Local builds and generated shader code
+/dist/
+/build/
+/module/system/lib64/libq3depth.so
+/native/shaders/depth_spv.h
+/native/shaders/soft_preprocess.h
+/native/shaders/soft_visibility.h
+/native/shaders/soft_gl.h
+*.o
+*.so
+*.spv
+*.py[cod]
+__pycache__/
+
+# Local SDKs, firmware, packages and headset captures
+/package/
+/sdk/
+/com.meta.xr.sdk.core*/
+*.apk
+*.zip
+*.tgz
+*.img
+*.mp4
+*.mkv
+*.log
+.env
+.env.*
+local.properties
+*.keystore
+*.jks
+*.pem
+
+# Editors and operating systems
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*~

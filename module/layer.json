@@ -1,0 +1,11 @@
+{
+  "file_format_version": "1.0.0",
+  "api_layer": {
+    "name": "XR_APILAYER_LOCAL_q3depth",
+    "library_path": "/system/lib64/libq3depth.so",
+    "api_version": "1.0",
+    "implementation_version": "312",
+    "description": "Quest 3/3S passthrough arms for VrShell and compatible OpenXR applications",
+    "disable_environment": "Q3DEPTH_DISABLE"
+  }
+}

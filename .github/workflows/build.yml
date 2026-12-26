@@ -1,0 +1,107 @@
+name: Build Q3Depth
+run-name: Q3Depth · ${{ inputs.model }} · Magisk
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: 头显型号
+        type: choice
+        required: true
+        options:
+          - Q3
+          - Q3s
+      firmware_url:
+        description: 完整 OTA ZIP 的公开 HTTPS 直链（留空使用仓库 Secret FIRMWARE_URL）
+        required: false
+        type: string
+      firmware_sha256:
+        description: 完整 OTA ZIP 的 SHA-256（可选，建议填写）
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      MODEL: ${{ inputs.model }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: 下载并校验完整 OTA，识别目标版本
+        id: ota
+        env:
+          FIRMWARE_URL: ${{ inputs.firmware_url || secrets.FIRMWARE_URL }}
+          FIRMWARE_SHA256: ${{ inputs.firmware_sha256 }}
+        run: |
+          if [[ -z "$FIRMWARE_URL" ]]; then
+            echo "::error::请填写完整 OTA 的 HTTPS 直链，或配置 FIRMWARE_URL Secret。"
+            exit 1
+          fi
+          build=$(python3 tools/firmware.py --model "$MODEL")
+          echo "incremental=$build" >> "$GITHUB_OUTPUT"
+          echo "目标机型 $MODEL，固件增量 $build"
+
+      - name: 运行主机和安装回归测试
+        env:
+          CC: clang
+        run: |
+          python3 tests/firmware_test.py
+          sh tests/test.sh
+          python3 tests/installed_test.py
+
+      - name: 准备着色器工具
+        run: |
+          sh tools/setup_shaders.sh "$RUNNER_TEMP/shader-tools"
+          echo "$RUNNER_TEMP/shader-tools/usr/bin" >> "$GITHUB_PATH"
+
+      - name: 编译 Android arm64 图层并检查 Magisk 安装包
+        id: build
+        env:
+          BUILD: ${{ steps.ota.outputs.incremental }}
+        run: |
+          cc="$ANDROID_NDK_HOME/toolchains/llvm/prebuilt/linux-x86_64/bin/aarch64-linux-android34-clang"
+          "$cc" --version
+          python3 tools/build.py --cc "$cc" --model "$MODEL" --incremental "$BUILD"
+          python3 tests/package_test.py "$MODEL" "$BUILD"
+          module=(dist/Q3Depth-*-"$MODEL"-"$BUILD".zip)
+          echo "module=${module[0]}" >> "$GITHUB_OUTPUT"
+
+      - name: 上传对应源码
+        id: source
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: dist/Q3Depth-*-source.zip
+          archive: false
+          if-no-files-found: error
+
+      - name: 上传可直接安装的 ZIP
+        id: module
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          path: ${{ steps.build.outputs.module }}
+          archive: false
+          if-no-files-found: error
+
+      - name: 写入安装说明和校验值
+        env:
+          MODULE_URL: ${{ steps.module.outputs.artifact-url }}
+          SOURCE_URL: ${{ steps.source.outputs.artifact-url }}
+          MODULE: ${{ steps.build.outputs.module }}
+        run: |
+          {
+            echo "## [下载 Magisk 安装包 ${MODULE##*/}]($MODULE_URL)"
+            echo
+            echo "请先核对机型和固件增量。直接用头显上的 Magisk 安装下载的 ZIP，完成后重启。"
+            echo
+            echo "[对应源码]($SOURCE_URL) · [使用与恢复](${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/blob/${GITHUB_SHA}/docs/usage.md)"
+            echo
+            echo '~~~text'
+            sha256sum "$MODULE" dist/Q3Depth-*-source.zip
+            echo '~~~'
+          } >> "$GITHUB_STEP_SUMMARY"

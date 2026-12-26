@@ -1,0 +1,8 @@
+Meta XR Core SDK 210.0.0 Soft Occlusion shader functions
+Copyright © Meta Platform Technologies, LLC and its affiliates. All rights reserved;
+Copyright (c) Meta Platforms, Inc. and affiliates. All rights reserved.
+
+The compiled functions CalculateMinMaxDepth and
+CalculateEnvironmentDepthSoftOcclusion are subject to the Meta Platform
+Technologies SDK License Agreement. See LICENSE-Meta.md and
+https://developers.meta.com/horizon/licenses/oculussdk/
