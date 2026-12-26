@@ -139,6 +139,8 @@ module["paths.sh"] = paths.encode()
 module["module.prop"] = (module["module.prop"].decode().replace("@MODEL@", model)
                          .replace("@DEVICE@", device).replace("@BUILD@", incremental).encode())
 
-target = f"{args.model}-{incremental}" if args.model else "Quest3"
-package(dist / f"Q3Depth-{version}-{target}.zip", module)
+# The legacy no-argument build is also read by tools/temporary.py.
+filename = (f"QDepth-{version}-{args.model}-{incremental}.zip" if args.model
+            else f"Q3Depth-{version}-Quest3.zip")
+package(dist / filename, module)
 package_sources()

@@ -50,6 +50,8 @@ def check_module(path, model, build):
             assert module.getinfo(name).external_attr >> 16 & 0o111
         props = module.read("module.prop").decode()
         assert "id=q3depth\n" in props and f"{device} {build}。" in props and "@" not in props
+        assert "name=Quest 透视手臂 · QDepth" in props.splitlines()
+        assert "author=周-zhou" in props.splitlines()
         layer = json.loads(module.read("layer.json"))["api_layer"]
         assert layer["library_path"] == "/system/lib64/libq3depth.so"
         lib = module.read(layer["library_path"][1:])
@@ -87,6 +89,7 @@ if __name__ == "__main__":
     parser.add_argument("model", choices=DEVICES)
     parser.add_argument("build")
     args = parser.parse_args()
-    module, = (ROOT / "dist").glob(f"Q3Depth-*-{args.model}-{args.build}.zip")
+    module, = (ROOT / "dist").glob(f"QDepth-*-{args.model}-{args.build}.zip")
     check_module(module, args.model, args.build)
-    check_source(module.with_name(module.name.removesuffix(f"-{args.model}-{args.build}.zip") + "-source.zip"))
+    version = module.name.removeprefix("QDepth-").removesuffix(f"-{args.model}-{args.build}.zip")
+    check_source(module.with_name(f"Q3Depth-{version}-source.zip"))
